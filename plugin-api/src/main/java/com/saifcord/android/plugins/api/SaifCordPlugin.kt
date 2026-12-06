@@ -21,7 +21,7 @@ interface SaifCordPlugin {
  * Small per-plugin context. Each plugin receives its own private preferences
  * namespace instead of direct access to the host Activity or application object.
  */
-class PluginContext internal constructor(
+class PluginContext(
     context: Context,
     val pluginId: String,
     val hostApiVersion: Int
