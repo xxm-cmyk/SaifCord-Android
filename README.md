@@ -46,14 +46,23 @@ SaifCord Android هو تطبيق Android مستقل ضمن منظومة SaifCord
 - [ ] ربط بيانات الإصدارات بمستودع SaifCord الأساسي.
 - [ ] إنشاء نظام تنزيل وتحقق من ملفات Android.
 - [ ] بناء آلية تثبيت واضحة وآمنة للنسخة المستقلة أو الاستبدال.
-- [ ] دعم كتالوج إضافات Android المتوافقة فقط.
+- [x] تأسيس Plugin API مستقل داخل وحدة Gradle باسم `plugin-api`.
+- [x] إضافة سجل إضافات Android ومدير دورة الحياة وحفظ حالة التفعيل.
+- [x] إضافة صفحة عربية لإدارة الإضافات وحالة توافق API.
+- [ ] دعم تثبيت حزم إضافات Android الخارجية بعد تصميم التوقيع والتحقق والصلاحيات.
+
+### نظام إضافات Android
+
+يوفر المشروع وحدة `plugin-api` مستقلة، وسجلًا للإضافات، ودورة حياة للتفعيل والإيقاف، وحفظًا لحالة الإضافات. راجع [دليل نظام الإضافات](docs/ANDROID_PLUGIN_SYSTEM.md) لمعرفة طريقة بناء إضافة Android.
+
+الإصدار الحالي لا يشغّل ملفات APK أو DEX أو JavaScript مجهولة، ولا يثبت إضافات خارجية بعد. إضافات Windows وAndroid تستخدمان واجهتين مختلفتين.
 
 ### علاقة المشروع بـ SaifCord
 
 - مشروع Windows: https://github.com/xxm-cmyk/SaifCord
 - مشروع Android: https://github.com/xxm-cmyk/SaifCord-Android
 
-سيبقى كود Android مستقلًا، بينما يمكن مشاركة بيانات الإصدارات وبيانات الإضافات بين المشروعين. إضافات Windows ليست متوافقة تلقائيًا مع Android.
+سيبقى كود Android مستقلًا، بينما يمكن مشاركة بيانات الإصدارات وبيانات الإضافات بين المشروعين. إضافات Windows ليست متوافقة تلقائيًا مع Android. لدى Android وحدة API مستقلة باسم `plugin-api`، وتعمل النسخة الحالية بإضافات Android المضمّنة والمسجلة صراحةً داخل التطبيق. تثبيت إضافات خارجية وتنزيلها غير متاح بعد.
 
 ### الترخيص
 
@@ -73,7 +82,7 @@ The repository currently contains the native Android project structure and an Ar
 
 ### Planned integration
 
-The Android app may consume shared release metadata and an Android-compatible plugin catalog from the main SaifCord repository. Windows plugins are not assumed to work on Android.
+The Android app has a standalone `plugin-api` Gradle module, an explicit plugin registry, lifecycle management, and persisted enabled state. Android plugins are separate from Windows plugins. The current runtime registers reviewed plugin modules bundled with the host; external plugin package installation is not implemented yet. See [the Android plugin system guide](docs/ANDROID_PLUGIN_SYSTEM.md).
 
 ### Build
 
