@@ -14,20 +14,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,24 +43,35 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 
-private val Navy = Color(0xFF080D18)
-private val Panel = Color(0xFF111A2B)
-private val PanelSelected = Color(0xFF142744)
-private val Blue = Color(0xFF3987FF)
-private val Muted = Color(0xFF9AAAC2)
-private val White = Color(0xFFF4F7FC)
+private val DiscordBackground = Color(0xFF313338)
+private val DiscordSidebar = Color(0xFF2B2D31)
+private val DiscordPanel = Color(0xFF1E1F22)
+private val DiscordElevated = Color(0xFF383A40)
+private val DiscordBlue = Color(0xFF5865F2)
+private val DiscordText = Color(0xFFF2F3F5)
+private val DiscordMuted = Color(0xFFB5BAC1)
+private val DiscordGreen = Color(0xFF23A559)
+private val DiscordLine = Color(0xFF3F4147)
+
+private enum class AppTab(val title: String, val symbol: String) {
+    HOME("الرئيسية", "⌂"),
+    PLUGINS("الإضافات", "✣"),
+    SETTINGS("الإعدادات", "⚙")
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(8, 13, 24)
-        window.navigationBarColor = android.graphics.Color.rgb(8, 13, 24)
+        window.statusBarColor = android.graphics.Color.rgb(43, 45, 49)
+        window.navigationBarColor = android.graphics.Color.rgb(30, 31, 34)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         setContent {
             SaifCordTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    SaifCordHome()
+                    SaifCordManager()
                 }
             }
         }
@@ -69,208 +82,314 @@ class MainActivity : ComponentActivity() {
 private fun SaifCordTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Blue,
-            background = Navy,
-            surface = Panel,
-            onPrimary = White,
-            onBackground = White,
-            onSurface = White
+            primary = DiscordBlue,
+            background = DiscordBackground,
+            surface = DiscordPanel,
+            onPrimary = Color.White,
+            onBackground = DiscordText,
+            onSurface = DiscordText
         ),
         content = content
     )
 }
 
-private enum class InstallMode {
-    REPLACE,
-    SEPARATE
-}
-
 @Composable
-private fun SaifCordHome() {
-    var selectedMode by remember { mutableStateOf(InstallMode.REPLACE) }
+private fun SaifCordManager() {
+    var selectedTab by remember { mutableStateOf(AppTab.HOME) }
+    var notice by remember { mutableStateOf("مدير SaifCord جاهز للتطوير") }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Navy
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 22.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(Blue, RoundedCornerShape(15.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "SC",
-                        color = White,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
+    Surface(modifier = Modifier.fillMaxSize(), color = DiscordBackground) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            HeaderBar()
 
-                Column {
-                    Text(
-                        text = "SaifCord",
-                        color = White,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
+            Box(modifier = Modifier.weight(1f)) {
+                when (selectedTab) {
+                    AppTab.HOME -> HomeScreen(
+                        notice = notice,
+                        onOpenPlugins = { selectedTab = AppTab.PLUGINS },
+                        onCheckUpdates = {
+                            notice = "لم يتم ربط مصدر الإصدارات بعد"
+                        },
+                        onInstall = {
+                            notice = "نظام التثبيت ما زال قيد التطوير"
+                        }
                     )
-                    Text(
-                        text = "ANDROID",
-                        color = Muted,
-                        fontSize = 10.sp,
-                        letterSpacing = 2.sp
-                    )
+                    AppTab.PLUGINS -> PluginsScreen()
+                    AppTab.SETTINGS -> SettingsScreen()
                 }
             }
 
-            Spacer(modifier = Modifier.height(42.dp))
-
-            Text(
-                text = "نسختك، بطريقتك.",
-                color = White,
-                fontSize = 29.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(9.dp))
-            Text(
-                text = "اختر طريقة تثبيت SaifCord على جهازك.",
-                color = Muted,
-                fontSize = 15.sp
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            InstallOption(
-                title = "استبدال Discord",
-                description = "تثبيت SaifCord كنسخة بديلة عن تطبيق Discord الأصلي.",
-                selected = selectedMode == InstallMode.REPLACE,
-                onClick = { selectedMode = InstallMode.REPLACE }
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            InstallOption(
-                title = "تثبيت بجانب Discord",
-                description = "الاحتفاظ بالتطبيق الأصلي وتثبيت SaifCord كتطبيق مستقل.",
-                selected = selectedMode == InstallMode.SEPARATE,
-                onClick = { selectedMode = InstallMode.SEPARATE }
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Panel),
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(17.dp)) {
-                    Text(
-                        text = "مرحلة التأسيس",
-                        color = Blue,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(7.dp))
-                    Text(
-                        text = "واجهة الاختيار جاهزة كبداية. نظام تجهيز APK والتثبيت والتحديثات سيُضاف في مراحل التطوير التالية.",
-                        color = Muted,
-                        fontSize = 13.sp,
-                        lineHeight = 20.sp
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = { },
-                enabled = false,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    disabledContainerColor = Color(0xFF26364D),
-                    disabledContentColor = Muted
-                )
-            ) {
-                Text(
-                    text = "سيُتاح التثبيت لاحقًا",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-            Text(
-                text = "SaifCord Android  •  0.1.0",
-                color = Color(0xFF65748B),
-                fontSize = 11.sp,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
+            BottomNavigation(
+                selected = selectedTab,
+                onSelect = { selectedTab = it }
             )
         }
     }
 }
 
 @Composable
-private fun InstallOption(
-    title: String,
-    description: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val background = if (selected) PanelSelected else Panel
-    val outline = if (selected) Blue else Color(0xFF202C40)
-
-    Card(
+private fun HeaderBar() {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, outline, RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = background)
+            .background(DiscordSidebar)
+            .statusBarsPadding()
+            .padding(horizontal = 18.dp, vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .background(DiscordBlue, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    color = White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(7.dp))
-                Text(
-                    text = description,
-                    color = Muted,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp
-                )
-            }
+            Text("SC", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black)
+        }
+        Spacer(Modifier.width(11.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text("SaifCord", color = DiscordText, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text("مدير نسخة Android", color = DiscordMuted, fontSize = 11.sp)
+        }
+        Box(
+            modifier = Modifier
+                .background(DiscordElevated, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+        ) {
+            Text("BETA", color = DiscordText, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.size(12.dp))
-            Box(
-                modifier = Modifier
-                    .size(20.dp)
-                    .border(
-                        width = if (selected) 6.dp else 1.dp,
-                        color = if (selected) Blue else Muted,
-                        shape = RoundedCornerShape(50)
-                    )
+@Composable
+private fun HomeScreen(
+    notice: String,
+    onOpenPlugins: () -> Unit,
+    onCheckUpdates: () -> Unit,
+    onInstall: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("مرحبًا بك في SaifCord", color = DiscordText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("كل أدوات نسختك العربية في مكان واحد.", color = DiscordMuted, fontSize = 14.sp)
+        }
+
+        StatusCard()
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            SectionHeading("إدارة SaifCord", "تحكم في نسخة Android")
+            ActionCard(
+                symbol = "⬇",
+                title = "التثبيت والتحديث",
+                description = "تجهيز النسخة ومتابعة تحديثاتها",
+                onClick = onInstall
             )
+            ActionCard(
+                symbol = "✣",
+                title = "الإضافات",
+                description = "استعراض إضافات SaifCord المتوافقة مع Android",
+                onClick = onOpenPlugins
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            SectionHeading("مركز التحديثات", "ابقَ على اطلاع بالإصدارات")
+            Surface(
+                color = DiscordPanel,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("آخر إصدار", color = DiscordMuted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text("غير متصل", color = DiscordMuted, fontSize = 11.sp)
+                    }
+                    Text("لم يتم ربط مستودع الإصدارات بعد", color = DiscordText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(notice, color = DiscordMuted, fontSize = 12.sp)
+                    Button(
+                        onClick = onCheckUpdates,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = DiscordBlue)
+                    ) {
+                        Text("التحقق من التحديثات", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        Text(
+            "SaifCord مشروع مستقل غير تابع لـ Discord.",
+            color = Color(0xFF949BA4),
+            fontSize = 11.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 6.dp)
+        )
+    }
+}
+
+@Composable
+private fun StatusCard() {
+    Surface(
+        color = DiscordPanel,
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("حالة التطبيق", color = DiscordMuted, fontSize = 12.sp)
+                    Text("SaifCord Android", color = DiscordText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFF3B3022), CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Text("غير مثبت", color = Color(0xFFF0B232), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(DiscordLine))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                InfoPill("الإصدار", "0.1.0")
+                InfoPill("المنصة", "Android")
+                InfoPill("اللغة", "العربية")
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoPill(label: String, value: String) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .background(DiscordElevated, RoundedCornerShape(9.dp))
+            .padding(horizontal = 9.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(label, color = DiscordMuted, fontSize = 10.sp)
+        Text(value, color = DiscordText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, color = DiscordText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = DiscordMuted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun ActionCard(
+    symbol: String,
+    title: String,
+    description: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(DiscordPanel, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .background(Color(0xFF2B2D52), RoundedCornerShape(11.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(symbol, color = Color(0xFFB9C0FF), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = DiscordText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(description, color = DiscordMuted, fontSize = 11.sp)
+        }
+        Text("‹", color = DiscordMuted, fontSize = 25.sp)
+    }
+}
+
+@Composable
+private fun PluginsScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("الإضافات", color = DiscordText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("إضافات مصممة ومتوافقة مع SaifCord على Android.", color = DiscordMuted, fontSize = 13.sp)
+        Surface(color = DiscordPanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("كتالوج الإضافات", color = DiscordText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("ما فيه إضافات معروضة حاليًا. بنربط الكتالوج بعد تحديد واجهة الإضافات المتوافقة مع Android.", color = DiscordMuted, fontSize = 12.sp, lineHeight = 19.sp)
+                Text("إضافات Windows لا تعمل تلقائيًا على Android.", color = Color(0xFFF0B232), fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("الإعدادات", color = DiscordText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Surface(color = DiscordPanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingRow("اللغة", "العربية")
+                Box(Modifier.fillMaxWidth().height(1.dp).background(DiscordLine))
+                SettingRow("اتجاه الواجهة", "من اليمين إلى اليسار")
+                Box(Modifier.fillMaxWidth().height(1.dp).background(DiscordLine))
+                SettingRow("الإصدار", "0.1.0 (Beta)")
+                Box(Modifier.fillMaxWidth().height(1.dp).background(DiscordLine))
+                SettingRow("الترخيص", "GPL-3.0-or-later")
+            }
+        }
+        Text("SaifCord Android مستقل وغير تابع أو معتمد من Discord Inc.", color = DiscordMuted, fontSize = 11.sp, lineHeight = 17.sp)
+    }
+}
+
+@Composable
+private fun SettingRow(label: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = DiscordMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(value, color = DiscordText, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun BottomNavigation(selected: AppTab, onSelect: (AppTab) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(DiscordSidebar)
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        AppTab.entries.forEach { tab ->
+            val active = selected == tab
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(if (active) Color(0xFF393C65) else Color.Transparent, RoundedCornerShape(10.dp))
+                    .clickable { onSelect(tab) }
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(tab.symbol, color = if (active) Color.White else DiscordMuted, fontSize = 19.sp)
+                Text(tab.title, color = if (active) Color.White else DiscordMuted, fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+            }
         }
     }
 }
