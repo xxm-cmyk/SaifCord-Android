@@ -3,6 +3,7 @@ package com.saifcord.android.plugins.runtime
 import android.content.Context
 import com.saifcord.android.plugins.api.PluginContext
 import com.saifcord.android.plugins.api.PluginManifest
+import com.saifcord.android.plugins.api.PluginPlatform
 import com.saifcord.android.plugins.api.SaifCordPlugin
 
 /**
@@ -28,7 +29,7 @@ class PluginManager(
         preferences.getBoolean(enabledKey(pluginId), false)
 
     fun isCompatible(plugin: SaifCordPlugin): Boolean =
-        plugin.manifest.platform.name == "ANDROID" &&
+        plugin.manifest.platform == PluginPlatform.ANDROID &&
             hostApiVersion >= plugin.manifest.minHostApi
 
     /**
