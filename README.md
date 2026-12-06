@@ -14,7 +14,7 @@ SaifCord Android هو تطبيق Android مستقل ضمن منظومة SaifCord
 
 ### الحالة الحالية
 
-المشروع في مرحلة التأسيس. الإصدار الحالي يوفّر هيكل تطبيق Android أصلي وواجهة مدير عربية RTL مستوحاة من ألوان وتنظيم Discord، مع صفحات للرئيسية والإضافات والإعدادات. أزرار التحديث والتثبيت توضح حالة التطوير فقط؛ لا ينفّذ التطبيق حاليًا تنزيل APK أو تثبيت Discord أو استبداله، ولا يحمّل الإضافات بعد.
+المشروع في مرحلة التأسيس. الإصدار الحالي يوفّر هيكل تطبيق Android أصلي وواجهة مدير عربية RTL مستوحاة من ألوان وتنظيم Discord، مع صفحات للرئيسية والإضافات والإعدادات. أزرار التحديث والتثبيت توضح حالة التطوير فقط؛ لا ينفّذ التطبيق حاليًا تنزيل APK أو تثبيت Discord أو استبداله. محرك الإضافات الأساسي موجود، لكن لا توجد إضافات Android مسجلة أو حزم خارجية قابلة للتنزيل بعد.
 
 ### التقنية
 
@@ -78,7 +78,7 @@ SaifCord Android مشروع غير رسمي وغير تابع إلى Discord Inc
 
 SaifCord Android is an independent native Android application within the SaifCord project family. It is built with Kotlin and Jetpack Compose rather than copying the Windows client's architecture.
 
-The repository currently contains the native Android project structure and an Arabic RTL manager UI inspired by Discord's dark interface and blue accent. It includes Home, Plugins, and Settings screens. APK downloads, installation, Discord replacement, live update checks, and plugin delivery are **not implemented yet**.
+The repository currently contains the native Android project structure, an Arabic RTL manager UI inspired by Discord's dark interface, and the first version of a standalone Android plugin API/runtime. There are no registered plugin modules or downloadable plugin packages yet. APK downloads, installation, Discord replacement, and live update checks are **not implemented yet**.
 
 ### Planned integration
 
