@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -44,7 +45,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.CompositionLocalProvider
+import com.saifcord.android.plugins.runtime.AndroidPluginCatalog
+import com.saifcord.android.plugins.runtime.PluginManager
 
 private val DiscordBackground = Color(0xFF313338)
 private val DiscordSidebar = Color(0xFF2B2D31)
@@ -98,6 +102,9 @@ private fun SaifCordTheme(content: @Composable () -> Unit) {
 private fun SaifCordManager() {
     var selectedTab by remember { mutableStateOf(AppTab.HOME) }
     var notice by remember { mutableStateOf("مدير SaifCord جاهز للتطوير") }
+    val context = LocalContext.current
+    val pluginManager = remember { PluginManager(context, AndroidPluginCatalog.registry) }
+    var pluginRefresh by remember { mutableStateOf(0) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = DiscordBackground) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -115,7 +122,7 @@ private fun SaifCordManager() {
                             notice = "نظام التثبيت ما زال قيد التطوير"
                         }
                     )
-                    AppTab.PLUGINS -> PluginsScreen()
+                    AppTab.PLUGINS -> PluginsScreen(pluginManager, pluginRefresh) { pluginRefresh++ }
                     AppTab.SETTINGS -> SettingsScreen()
                 }
             }
@@ -319,20 +326,55 @@ private fun ActionCard(
 }
 
 @Composable
-private fun PluginsScreen() {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+private fun PluginsScreen(pluginManager: PluginManager, refreshKey: Int, onPluginStateChanged: () -> Unit) {
+    val plugins = remember(refreshKey) { pluginManager.installedPlugins() }
+    var statusMessage by remember { mutableStateOf<String?>(null) }
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("الإضافات", color = DiscordText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("إضافات مصممة ومتوافقة مع SaifCord على Android.", color = DiscordMuted, fontSize = 13.sp)
+        Text("نظام إضافات مستقل مبني خصيصًا لإصدار SaifCord على Android.", color = DiscordMuted, fontSize = 13.sp, lineHeight = 19.sp)
         Surface(color = DiscordPanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("كتالوج الإضافات", color = DiscordText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("ما فيه إضافات معروضة حاليًا. بنربط الكتالوج بعد تحديد واجهة الإضافات المتوافقة مع Android.", color = DiscordMuted, fontSize = 12.sp, lineHeight = 19.sp)
-                Text("إضافات Windows لا تعمل تلقائيًا على Android.", color = Color(0xFFF0B232), fontSize = 11.sp)
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("محرك الإضافات", color = DiscordText, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("API ${PluginManager.HOST_API_VERSION}", color = Color(0xFFB9C0FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("الإضافات لها واجهة برمجية ومعرّفات وإصدارات وصلاحيات خاصة بها. إضافات Windows غير متوافقة تلقائيًا.", color = DiscordMuted, fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
+        SectionHeading("الإضافات المثبتة", "${plugins.size} إضافة مسجلة")
+        if (plugins.isEmpty()) {
+            Surface(color = DiscordPanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Box(modifier = Modifier.size(48.dp).background(Color(0xFF2B2D52), CircleShape), contentAlignment = Alignment.Center) {
+                        Text("✣", color = Color(0xFFB9C0FF), fontSize = 25.sp)
+                    }
+                    Text("ما فيه إضافات مثبتة", color = DiscordText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("المحرك الأساسي جاهز، لكن ما سجلنا إضافات Android بعد. الإضافة لازم تُبنى باستخدام SaifCord Android Plugin API.", color = DiscordMuted, fontSize = 12.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
+                }
+            }
+        } else {
+            plugins.forEach { plugin ->
+                val enabled = pluginManager.isEnabled(plugin.id)
+                Surface(color = DiscordPanel, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(plugin.name, color = DiscordText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text("${plugin.author} · v${plugin.version}", color = DiscordMuted, fontSize = 10.sp)
+                            }
+                            Switch(checked = enabled, onCheckedChange = { checked ->
+                                statusMessage = pluginManager.setEnabled(plugin.id, checked)
+                                onPluginStateChanged()
+                            })
+                        }
+                        Text(plugin.description, color = DiscordMuted, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text("المعرّف: ${plugin.id} · يتطلب API ${plugin.minHostApi}", color = Color(0xFF949BA4), fontSize = 10.sp)
+                    }
+                }
+            }
+        }
+        statusMessage?.let { Text(it, color = Color(0xFFF0B232), fontSize = 11.sp) }
+        Text("لأمانك: هذا الإصدار لا يشغّل ملفات APK أو DEX أو سكربتات مجهولة يتم تنزيلها من الإنترنت.", color = Color(0xFFF0B232), fontSize = 11.sp, lineHeight = 17.sp)
     }
 }
 
