@@ -18,7 +18,8 @@ class PluginManager(
         PREFERENCES_NAME,
         Context.MODE_PRIVATE
     )
-    private val pluginContext = PluginContext(appContext)
+    private fun pluginContext(plugin: SaifCordPlugin) =
+        PluginContext(appContext, plugin.manifest.id, hostApiVersion)
 
     fun installedPlugins(): List<PluginManifest> =
         registry.all().map { it.manifest }
@@ -40,7 +41,7 @@ class PluginManager(
             if (isEnabled(plugin.manifest.id)) {
                 try {
                     if (isCompatible(plugin)) {
-                        plugin.onEnable(pluginContext)
+                        plugin.onEnable(pluginContext(plugin))
                     } else {
                         preferences.edit().putBoolean(enabledKey(plugin.manifest.id), false).apply()
                     }
@@ -59,15 +60,17 @@ class PluginManager(
         val plugin = registry.find(pluginId)
             ?: return "الإضافة غير مسجلة في SaifCord"
 
+        if (isEnabled(pluginId) == enabled) return null
+
         if (enabled && !isCompatible(plugin)) {
             return "هذه الإضافة تحتاج إصدارًا أحدث من واجهة SaifCord"
         }
 
         return try {
             if (enabled) {
-                plugin.onEnable(pluginContext)
+                plugin.onEnable(pluginContext(plugin))
             } else {
-                plugin.onDisable(pluginContext)
+                plugin.onDisable(pluginContext(plugin))
             }
             preferences.edit().putBoolean(enabledKey(pluginId), enabled).apply()
             null
