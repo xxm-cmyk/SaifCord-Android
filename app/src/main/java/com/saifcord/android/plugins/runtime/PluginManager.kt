@@ -31,6 +31,27 @@ class PluginManager(
             hostApiVersion >= plugin.manifest.minHostApi
 
     /**
+     * Re-runs onEnable for registered plugins that were enabled before process death.
+     * A plugin that fails to restore is disabled so it cannot repeatedly crash startup.
+     */
+    @Synchronized
+    fun activatePersistedPlugins() {
+        registry.all().forEach { plugin ->
+            if (isEnabled(plugin.manifest.id)) {
+                try {
+                    if (isCompatible(plugin)) {
+                        plugin.onEnable(pluginContext)
+                    } else {
+                        preferences.edit().putBoolean(enabledKey(plugin.manifest.id), false).apply()
+                    }
+                } catch (_: Exception) {
+                    preferences.edit().putBoolean(enabledKey(plugin.manifest.id), false).apply()
+                }
+            }
+        }
+    }
+
+    /**
      * Returns null on success, or a user-readable error when the state change fails.
      */
     @Synchronized
