@@ -256,19 +256,18 @@ private fun StatusCard() {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(DiscordLine))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InfoPill("الإصدار", "0.1.0")
-                InfoPill("المنصة", "Android")
-                InfoPill("اللغة", "العربية")
+                InfoPill("الإصدار", "0.1.0", Modifier.weight(1f))
+                InfoPill("المنصة", "Android", Modifier.weight(1f))
+                InfoPill("اللغة", "العربية", Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun InfoPill(label: String, value: String) {
+private fun InfoPill(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .background(DiscordElevated, RoundedCornerShape(9.dp))
             .padding(horizontal = 9.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
