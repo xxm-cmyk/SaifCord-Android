@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "SaifCord-Android"
-include(":app")
+include(":app", ":plugin-api")
