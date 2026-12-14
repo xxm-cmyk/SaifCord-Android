@@ -14,7 +14,7 @@ SaifCord Android هو مشروع عميل مستقل بواجهة عربية RTL
 
 ### الحالة الحالية
 
-الإصدار **0.2.0 Preview** ينقل المشروع من واجهة مدير أولية إلى نموذج واجهة عميل مستقل. يحتوي حاليًا على:
+الإصدار **0.0.1 Alpha** ينقل المشروع من واجهة مدير أولية إلى نموذج واجهة عميل مستقل. يحتوي حاليًا على:
 - شاشة دردشة تجريبية مع اختيار السيرفر والقناة.
 - إرسال رسائل محلية تظهر داخل المحادثة الحالية.
 - قائمة رسائل خاصة تجريبية.
@@ -88,7 +88,7 @@ SaifCord Android مشروع غير رسمي وغير تابع إلى Discord Inc
 
 SaifCord Android is an independent, Arabic RTL Android client prototype built with Kotlin and Jetpack Compose.
 
-Version **0.2.0 Preview** introduces a mobile client-style interface with demo servers, channels, local chat messages, direct-message previews, friends, plugin information, and settings.
+Version **0.0.1 Alpha** introduces a mobile client-style interface with demo servers, channels, local chat messages, direct-message previews, friends, plugin information, and settings.
 
 This is currently a **local UI prototype**, not a connected Discord client. Demo content is in-memory and disappears when the app process ends. Discord sign-in, live synchronization, and real message delivery are not implemented. Future integrations will use supported official Discord APIs and permissions.
 
