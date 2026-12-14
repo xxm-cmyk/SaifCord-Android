@@ -51,12 +51,8 @@ export function checkPluginCompatibility(
   }
 
   const hostVersion = parseApiVersion(host.apiVersion);
-  const min = parseApiVersion(
-    `${manifest.apiVersion.min.major}.${manifest.apiVersion.min.minor}.${manifest.apiVersion.min.patch}`,
-  );
-  const max = parseApiVersion(
-    `${manifest.apiVersion.max.major}.${manifest.apiVersion.max.minor}.${manifest.apiVersion.max.patch}`,
-  );
+  const min = parseApiVersion(manifest.apiVersion.min);
+  const max = parseApiVersion(manifest.apiVersion.max);
 
   if (
     !hostVersion ||
