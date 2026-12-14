@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "dev.saifcord.examples.desktop-tools",
+  "name": "Desktop Tools Example",
+  "version": "1.0.0",
+  "platform": "desktop",
+  "apiVersion": {
+    "min": { "major": 1, "minor": 0, "patch": 0 },
+    "max": { "major": 1, "minor": 99, "patch": 99 }
+  },
+  "entry": "src/index.ts"
+}
