@@ -32,14 +32,25 @@ const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const PLUGIN_ID_PATTERN = /^[a-z0-9]+(?:[.-][a-z0-9]+)+$/;
 
 export function parseApiVersion(value: unknown): ApiVersion | null {
-  if (typeof value !== "string") return null;
-  const match = VERSION_PATTERN.exec(value);
-  if (!match) return null;
+  if (typeof value === "string") {
+    const match = VERSION_PATTERN.exec(value);
+    if (!match) return null;
+    return {
+      major: Number(match[1]),
+      minor: Number(match[2]),
+      patch: Number(match[3]),
+    };
+  }
+
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const version = value as Record<string, unknown>;
+  const parts = [version.major, version.minor, version.patch];
+  if (!parts.every((part) => Number.isSafeInteger(part) && Number(part) >= 0)) return null;
 
   return {
-    major: Number(match[1]),
-    minor: Number(match[2]),
-    patch: Number(match[3]),
+    major: Number(version.major),
+    minor: Number(version.minor),
+    patch: Number(version.patch),
   };
 }
 
