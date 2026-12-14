@@ -1,0 +1,26 @@
+name: Plugin SDK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugin-sdk/**"
+      - "examples/plugins/**"
+      - ".github/workflows/plugin-sdk.yml"
+  pull_request:
+    paths:
+      - "plugin-sdk/**"
+      - "examples/plugins/**"
+      - ".github/workflows/plugin-sdk.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run plugin SDK tests
+        working-directory: plugin-sdk
+        run: deno task test
