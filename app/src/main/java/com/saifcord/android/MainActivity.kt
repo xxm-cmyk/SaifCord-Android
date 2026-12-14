@@ -110,7 +110,7 @@ private fun Header() {
             Text("SaifCord", color = Txt, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text("عميل Android مستقل", color = Muted, fontSize = 10.sp)
         }
-        Text("PREVIEW", color = Color(0xFFF0B232), fontSize = 9.sp, fontWeight = FontWeight.Bold,
+        Text("ALPHA", color = Color(0xFFF0B232), fontSize = 9.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.background(Color(0xFF3B3022), CircleShape).padding(horizontal = 9.dp, vertical = 5.dp))
     }
 }
