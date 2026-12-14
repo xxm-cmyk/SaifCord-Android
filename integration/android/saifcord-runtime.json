@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "product": "SaifCord",
+  "platform": "android",
+  "pluginApiVersion": "1.0.0",
+  "upstream": {
+    "name": "Valenced",
+    "repository": "https://github.com/Valenced/valenced",
+    "path": "upstream/valenced",
+    "commit": "9ca0d587c8b5a7efce554276d2a213eb84976c29",
+    "androidModule": ":android",
+    "bundleModule": ":bundle",
+    "upstreamPackage": "app.valenced.xposed",
+    "discordTargetPackage": "com.discord",
+    "xposedApi": 82,
+    "minSdk": 24,
+    "javaVersion": 25,
+    "denoVersion": "2.9.7"
+  },
+  "pluginCompatibility": {
+    "manifestSchemaVersion": 1,
+    "allowedPlatforms": ["android", "universal"],
+    "rejectedPlatforms": ["desktop"],
+    "compatibilityCheckRequiredBeforeInstall": true,
+    "compatibilityCheckRequiredBeforeLoad": true
+  },
+  "branding": {
+    "status": "not-integrated",
+    "applicationId": "app.valenced.xposed"
+  }
+}
