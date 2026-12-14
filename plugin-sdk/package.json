@@ -1,0 +1,10 @@
+{
+  "name": "@saifcord/plugin-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared platform and compatibility contract for SaifCord plugins",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
