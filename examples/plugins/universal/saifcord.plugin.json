@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "dev.saifcord.examples.universal-theme",
+  "name": "Universal Theme Example",
+  "version": "1.0.0",
+  "platform": "universal",
+  "apiVersion": {
+    "min": { "major": 1, "minor": 0, "patch": 0 },
+    "max": { "major": 1, "minor": 99, "patch": 99 }
+  },
+  "entry": "src/index.ts"
+}
