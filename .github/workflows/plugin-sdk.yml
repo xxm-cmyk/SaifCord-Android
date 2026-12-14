@@ -1,4 +1,4 @@
-name: Plugin SDK
+name: SaifCord Android Checks
 
 on:
   push:
@@ -6,21 +6,40 @@ on:
     paths:
       - "plugin-sdk/**"
       - "examples/plugins/**"
+      - "upstream/valenced"
+      - ".gitmodules"
+      - "UPSTREAM.md"
+      - "docs/VALENCED_INTEGRATION.md"
       - ".github/workflows/plugin-sdk.yml"
   pull_request:
     paths:
       - "plugin-sdk/**"
       - "examples/plugins/**"
+      - "upstream/valenced"
+      - ".gitmodules"
+      - "UPSTREAM.md"
+      - "docs/VALENCED_INTEGRATION.md"
       - ".github/workflows/plugin-sdk.yml"
 
 jobs:
-  test:
+  plugin-sdk:
+    name: Plugin SDK tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Verify pinned Valenced source
+        run: |
+          test -f upstream/valenced/LICENSE
+          test -f upstream/valenced/android/src/main/AndroidManifest.xml
+          actual="$(git -C upstream/valenced rev-parse HEAD)"
+          expected="9ca0d587c8b5a7efce554276d2a213eb84976c29"
+          test "$actual" = "$expected"
+          echo "Valenced source pinned at $actual"
       - name: Run plugin SDK tests
         working-directory: plugin-sdk
         run: deno task test
