@@ -24,9 +24,18 @@ The shared SDK remains the source of truth for plugin platform and API-version c
 - `universal`: eligible only when it uses the documented shared SaifCord API surface.
 - A compatibility pass is not a security review. Third-party plugin code still needs trust and permission controls.
 
+## Implemented in this repository
+
+- A written Android bridge contract in `PLUGIN_BRIDGE_CONTRACT.md`.
+- Stable compatibility error codes and the required pre-load sequence.
+- Shared SDK conformance tests covering Android, Desktop, and Universal platform declarations.
+- CI builds the pinned upstream Android module and runs upstream Kotlin/Bundle tests.
+
+These are specifications and automated checks. They do not mean the Android runtime has been patched to enforce the SaifCord gate yet.
+
 ## Remaining integration work
 
-1. Implement the Android-side manifest parser and compatibility gate.
+1. Implement the Android-side manifest parser and compatibility gate in the actual Android runtime.
 2. Adapt the Valenced plugin bridge without breaking existing Android plugin support.
 3. Add SaifCord-owned branding and package identity in a maintained integration layer.
 4. Build and test the SaifCord-branded module and verify installation on a supported test device.
