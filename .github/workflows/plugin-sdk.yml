@@ -10,6 +10,8 @@ on:
       - ".gitmodules"
       - "UPSTREAM.md"
       - "docs/VALENCED_INTEGRATION.md"
+      - "docs/PLUGIN_AUTHORING.md"
+      - "integration/android/**"
       - ".github/workflows/plugin-sdk.yml"
   pull_request:
     paths:
