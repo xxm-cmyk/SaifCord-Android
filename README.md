@@ -24,12 +24,12 @@ SaifCord Android is a Discord mobile client modification built on the pinned Val
 - [x] Shared plugin manifest and compatibility SDK.
 - [x] Valenced source pinned as a Git submodule.
 - [x] CI verifies the upstream pin and SDK tests.
-- [ ] Build and test the upstream Android loader in SaifCord CI.
-- [ ] Add the Android-side SaifCord plugin compatibility gate.
+- [x] Build and test the pinned upstream Android loader in SaifCord CI.
+- [ ] Implement and wire the Android-side SaifCord plugin compatibility gate into the Valenced runtime.
 - [ ] Apply SaifCord package identity, name, icons, and UI branding.
 - [ ] Produce and device-test a SaifCord-branded Android build.
 
-**Important:** Valenced's Android APK is an Xposed loader/module targeting the official Discord app. It is not a standalone Discord client. Until branding and runtime integration are complete, any CI APK is an upstream test artifact, not a SaifCord release.
+**Build verification:** The pinned upstream Android loader and its Kotlin/Bundle tests pass in GitHub Actions. The generated APK remains an upstream debug Xposed module targeting the official Discord app, not a standalone Discord client and not a SaifCord release. Branding and runtime plugin integration are still pending.
 
 ## Build prerequisites
 
