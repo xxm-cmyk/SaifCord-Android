@@ -52,7 +52,7 @@ Deno.test("Desktop plugin matrix: Desktop accepts, Android rejects", () => {
 Deno.test("Universal plugin declaration is explicit and accepted", () => {
   const source = "// @platform universal\nexport const plugin = {};";
   const result = validatePlatformDeclaration(source, "universal");
-  if (!result.valid) throw new Error(result.message);
+  if (!result.valid) throw new Error(result.error ?? "Expected a valid universal directive.");
 });
 
 Deno.test("platform directive must be the first non-empty source line", () => {
