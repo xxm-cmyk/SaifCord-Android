@@ -1,3 +1,6 @@
 [submodule "upstream/valenced"]
 	path = upstream/valenced
 	url = https://github.com/Valenced/valenced.git
+[submodule "upstream/valenced-manager"]
+	path = upstream/valenced-manager
+	url = https://github.com/Valenced/valenced-manager.git
